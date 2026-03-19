@@ -4,324 +4,217 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agenda de Contactos</title>
-    <style>
-        body      { font-family: Arial, sans-serif; max-width: 820px; margin: 30px auto; padding: 0 16px; }
-        label     { display: block; margin-top: 10px; }
-        input     { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; }
-        button    { margin: 6px 6px 0 0; padding: 6px 12px; cursor: pointer; }
-        hr        { margin: 24px 0; }
-        .error    { color: red; margin-top: 6px; }
-
-        /* Reto: estilo del contador dinámico */
-        #contador { font-weight: bold; margin: 10px 0; }
-
-        /* Tarjeta de cada contacto en la lista */
-        .tarjeta {
-            border: 1px solid #ccc;
-            padding: 14px;
-            margin: 10px 0;
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-        }
-        .tarjeta img {
-            width: 80px;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 4px;
-            flex-shrink: 0;
-        }
-        .tarjeta .sinFoto {
-            width: 80px;
-            height: 80px;
-            border: 1px dashed #aaa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            color: #888;
-            flex-shrink: 0;
-        }
-        .tarjeta .datos { flex: 1; }
-    </style>
 </head>
 <body>
 
     <h1>Agenda de Contactos</h1>
 
-    <!-- 
-         FORMULARIO — Agregar o editar un contacto
-         El mismo formulario sirve para los dos casos:
-         cuando indiceEdicion >= 0 estamos editando,
-         cuando vale -1 estamos agregando uno nuevo.
-     -->
-    <h2 id="tituloFormulario">Agregar Contacto</h2>
-
     <label for="nombre">Nombre:</label>
-    <input type="text" id="nombre" placeholder="Nombre completo">
-
+    <input type="text" id="nombre" name="nombre"><br>
     <label for="direccion">Dirección:</label>
-    <input type="text" id="direccion" placeholder="Ciudad, Estado">
-
+    <input type="text" id="direccion" name="direccion"><br>
     <label for="telefono">Teléfono:</label>
-    <input type="text" id="telefono" placeholder="3121234567">
+    <input type="text" id="telefono" name="telefono"><br>
+    <label for="correo">Correo:</label>
+    <input type="email" id="correo" name="correo"><br>
+    <label for="urlFotografia">URL de la Fotografía:</label>
+    <input type="text" id="urlFotografia" name="urlFotografia"><br>
+    <button onclick="agregarDatos()">Guardar</button><br><br>
 
-    <label for="correo">Correo electrónico:</label>
-    <input type="email" id="correo" placeholder="correo@ejemplo.com">
+    <!--
+        BÚSQUEDA POR CATEGORÍA
+        Cada radio button tiene value igual al nombre exacto de la propiedad
+        del objeto contacto (nombre, direccion, telefono, correo).
+        Así, contacto[categoriaSeleccionada] accede dinámicamente al campo correcto.
+        onchange relanza filtrarPorNombre() cada vez que se cambia la categoría,
+        para que el resultado se actualice sin tener que re-escribir el texto.
+    -->
+    <fieldset>
+        <legend>Filtrar por categoría:</legend>
+        <label><input type="radio" name="categoria" value="nombre"
+                      onchange="filtrarPorNombre()" checked> Nombre</label>
+        <label><input type="radio" name="categoria" value="direccion"
+                      onchange="filtrarPorNombre()"> Dirección</label>
+        <label><input type="radio" name="categoria" value="telefono"
+                      onchange="filtrarPorNombre()"> Teléfono</label>
+        <label><input type="radio" name="categoria" value="correo"
+                      onchange="filtrarPorNombre()"> Correo</label>
+    </fieldset>
 
-    <label for="urlFoto">URL de fotografía:</label>
-    <input type="text" id="urlFoto" placeholder="https://...">
-
-    <div id="mensajeError" class="error"></div>
-
-    <div>
-        <button onclick="guardarContacto()">Guardar Contacto</button>
-        <button onclick="cancelarEdicion()">Cancelar</button>
-    </div>
-
-    <hr>
-
-    <!-- 
-         BÚSQUEDA
-         oninput lanza buscarContactos() con cada tecla,
-         filtrando en tiempo real sobre los cuatro campos.
-     -->
-    <h2>Buscar Contacto</h2>
-    <label for="busqueda">Buscar por cualquier campo:</label>
-    <input type="text" id="busqueda"
-           placeholder="Nombre, dirección, teléfono o correo..."
-           oninput="buscarContactos()">
-
-    <hr>
-
-    <!-- 
-         LISTA DE CONTACTOS
-         El div#contador es el Reto: muestra cuántos contactos
-         hay registrados y se actualiza automáticamente.
-     -->
-    <h2>Lista de Contactos</h2>
+    <label for="filtarporNombre">Buscar:</label>
+    <input type="text" id="filtarporNombre" oninput="filtrarPorNombre()"><br>
 
     <!-- RETO: Contador dinámico de contactos registrados -->
     <div id="contador">Contactos registrados: 0</div>
 
-    <div id="listaContactos"></div>
+    <div id="listado"></div>
 
+    <dialog id="miModal">
+        <p><label for="enombre">Nombre:</label>
+           <input type="text" id="enombre" name="nombre"></p>
+        <p><label for="edireccion">Dirección:</label>
+           <input type="text" id="edireccion" name="direccion"></p>
+        <p><label for="etelefono">Teléfono:</label>
+           <input type="text" id="etelefono" name="telefono"></p>
+        <p><label for="ecorreo">Correo:</label>
+           <input type="email" id="ecorreo" name="correo"></p>
+        <p><label for="eurlFotografia">URL de la Fotografía:</label>
+           <input type="text" id="eurlFotografia" name="urlFotografia"></p>
+        <button onclick="guardarEditar()">Guardar</button>
+        <button onclick="cerrarModal()">Cancelar</button>
+    </dialog>
 
     <script>
 
-    
-        // ESTADO GLOBAL
-        //
-        // listaContactos: arreglo de objetos que vive en memoria
-        // durante la sesión. Se inicializa leyendo localStorage;
-        // si no existe nada todavía, JSON.parse devuelve null,
-        // y el || [] garantiza que siempre sea un arreglo válido.
-        //
-        // indiceEdicion: guarda qué contacto se está editando.
-        // -1 significa que no hay edición activa.
-        // 
-        let listaContactos = JSON.parse(localStorage.getItem("agenda")) || [];
-        let indiceEdicion   = -1;
+        let agenda = [];
+        let indice = -1;
 
-        // Renderizamos los contactos guardados al abrir la página
-        mostrarContactos(listaContactos);
-
-
-        // 
-        // GUARDAR EN LOCALSTORAGE
+        // ─────────────────────────────────────────────────────
+        // FILTRAR POR CATEGORÍA
         //
-        // JSON.stringify convierte el arreglo de objetos JavaScript
-        // en una cadena de texto para que localStorage, que solo
-        // acepta strings, pueda almacenarla.
-        // 
-        function guardarEnStorage() {
-            localStorage.setItem("agenda", JSON.stringify(listaContactos));
+        // Lee cuál radio button está seleccionado con querySelector.
+        // El value del radio es exactamente el nombre de la propiedad
+        // del objeto contacto (nombre, direccion, telefono, correo),
+        // por lo que contacto[categoria] accede al campo correcto
+        // usando notación de corchetes con variable dinámica.
+        // ─────────────────────────────────────────────────────
+        function filtrarPorNombre() {
+            let filtro = document.getElementById("filtarporNombre").value.toLowerCase();
+
+            // Leemos qué categoría está seleccionada actualmente
+            let categoria = document.querySelector('input[name="categoria"]:checked').value;
+
+            // contacto[categoria] es equivalente a contacto.nombre,
+            // contacto.direccion, etc., dependiendo del radio seleccionado
+            let contactosFiltrados = agenda.filter(
+                contacto => contacto[categoria].toLowerCase().includes(filtro)
+            );
+
+            visualizarAgenda(contactosFiltrados);
         }
 
+        function guardarDatos() {
+            localStorage.setItem("agenda", JSON.stringify(agenda));
+        }
 
-        // 
-        // GUARDAR CONTACTO (agregar o editar)
-        //
-        // Construye un objeto literal con los valores del formulario.
-        // Si indiceEdicion >= 0, reemplaza el objeto en esa posición;
-        // si no, push() añade uno nuevo al final del arreglo.
-        // 
-        function guardarContacto() {
-            const nombre    = document.getElementById("nombre").value.trim();
-            const direccion = document.getElementById("direccion").value.trim();
-            const telefono  = document.getElementById("telefono").value.trim();
-            const correo    = document.getElementById("correo").value.trim();
-            const urlFoto   = document.getElementById("urlFoto").value.trim();
-            const divError  = document.getElementById("mensajeError");
-
-            // Nombre y teléfono son los únicos campos obligatorios
-            if (nombre === "" || telefono === "") {
-                divError.innerHTML = "El nombre y el teléfono son obligatorios.";
-                return;
+        function cargarDatos() {
+            let datos = localStorage.getItem("agenda");
+            if (datos) {
+                agenda = JSON.parse(datos);
+                visualizarAgenda();
             }
-            divError.innerHTML = "";
+        }
 
-            // Construimos el objeto literal del contacto
-            const contacto = {
-                nombre:    nombre,
-                direccion: direccion,
-                telefono:  telefono,
-                correo:    correo,
-                urlFoto:   urlFoto
+        function cerrarModal() {
+            const modal = document.getElementById('miModal');
+            modal.close();
+        }
+
+        function visualizarAgendafiltro() {
+            let filtro    = document.getElementById("filtarporNombre").value.toLowerCase();
+            let categoria = document.querySelector('input[name="categoria"]:checked').value;
+            let contactosFiltrados = agenda.filter(
+                contacto => contacto[categoria].toLowerCase().includes(filtro)
+            );
+            visualizarAgenda(contactosFiltrados);
+        }
+
+        function guardarEditar() {
+            const modal = document.getElementById('miModal');
+            agenda[indice].nombre         = document.getElementById("enombre").value;
+            agenda[indice].direccion      = document.getElementById("edireccion").value;
+            agenda[indice].telefono       = document.getElementById("etelefono").value;
+            agenda[indice].correo         = document.getElementById("ecorreo").value;
+            agenda[indice].urlFotografia  = document.getElementById("eurlFotografia").value;
+            guardarDatos();
+            visualizarAgendafiltro();
+            modal.close();
+        }
+
+        function editarContacto(index) {
+            const modal  = document.getElementById('miModal');
+            let contacto = agenda[index];
+            document.getElementById("enombre").value        = contacto.nombre;
+            document.getElementById("edireccion").value     = contacto.direccion;
+            document.getElementById("etelefono").value      = contacto.telefono;
+            document.getElementById("ecorreo").value        = contacto.correo;
+            document.getElementById("eurlFotografia").value = contacto.urlFotografia;
+            indice = index;
+            modal.showModal();
+        }
+
+        function agregarDatos() {
+            let nombre        = document.getElementById("nombre").value;
+            let direccion     = document.getElementById("direccion").value;
+            let telefono      = document.getElementById("telefono").value;
+            let correo        = document.getElementById("correo").value;
+            let urlFotografia = document.getElementById("urlFotografia").value;
+
+            let contacto = {
+                nombre:        nombre,
+                direccion:     direccion,
+                telefono:      telefono,
+                correo:        correo,
+                urlFotografia: urlFotografia
             };
 
-            if (indiceEdicion >= 0) {
-                // Modo edición: sobreescribimos el objeto en su posición
-                listaContactos[indiceEdicion] = contacto;
-                indiceEdicion = -1;
-                document.getElementById("tituloFormulario").innerHTML = "Agregar Contacto";
-            } else {
-                // Modo agregar: añadimos el nuevo objeto al arreglo
-                listaContactos.push(contacto);
-            }
-
-            guardarEnStorage();
-            limpiarFormulario();
-            mostrarContactos(listaContactos);
+            agenda.push(contacto);
+            guardarDatos();
+            visualizarAgenda();
         }
 
+        function eliminarContacto(index) {
+            if (confirm("¿Estás seguro de eliminar este contacto?") == true) {
+                agenda.splice(index, 1);
+                guardarDatos();
+                visualizarAgenda();
+            }
+        }
 
-        // 
-        // MOSTRAR CONTACTOS
+        // ─────────────────────────────────────────────────────
+        // VISUALIZAR AGENDA
         //
-        // Recibe cualquier arreglo (el completo o uno filtrado).
-        // Usa forEach para iterar y construir el HTML de cada tarjeta
-        // accediendo a las propiedades del objeto con notación de punto.
+        // Para que Editar y Eliminar funcionen correctamente cuando
+        // se está mostrando un resultado filtrado, necesitamos el
+        // índice real del contacto en el arreglo agenda, no su
+        // posición dentro del subconjunto filtrado.
+        // indexOf(agendaMostrar[i]) encuentra ese índice real.
         //
         // RETO — Contador dinámico:
-        // Cada vez que se llama a esta función, se actualiza el div
-        // #contador con la propiedad .length del arreglo principal.
-        // Como mostrarContactos() se llama después de cada operación
-        // (agregar, editar, eliminar), el contador siempre refleja
-        // el estado actual sin ningún código extra.
-        // 
-        function mostrarContactos(arreglo) {
-            const contenedor = document.getElementById("listaContactos");
+        // Se actualiza con agenda.length en cada llamada, por lo que
+        // refleja siempre el total real sin código adicional.
+        // ─────────────────────────────────────────────────────
+        function visualizarAgenda(agendaMostrar = agenda) {
+            let listado = document.getElementById("listado");
 
-            // RETO: actualizamos el contador con la longitud real del arreglo
+            // RETO: contador dinámico — agenda.length es el total real
             document.getElementById("contador").innerHTML =
-                "Contactos registrados: " + listaContactos.length;
+                "Contactos registrados: " + agenda.length;
 
-            if (arreglo.length === 0) {
-                contenedor.innerHTML = "<p>No hay contactos para mostrar.</p>";
-                return;
+            let html = "<h2>Listado de Contactos</h2><ul>";
+            for (let i = 0; i < agendaMostrar.length; i++) {
+
+                // Índice real en agenda para que editar/eliminar
+                // apunten al contacto correcto aunque haya un filtro activo
+                let indiceReal = agenda.indexOf(agendaMostrar[i]);
+
+                html += "<li><img src='" + agendaMostrar[i].urlFotografia +
+                        "' alt='Foto de " + agendaMostrar[i].nombre +
+                        "' width='50'><br>" +
+                        "Nombre: "    + agendaMostrar[i].nombre    + "<br>" +
+                        "Dirección: " + agendaMostrar[i].direccion + "<br>" +
+                        "Teléfono: "  + agendaMostrar[i].telefono  + "<br>" +
+                        "Correo: "    + agendaMostrar[i].correo    +
+                        " <button onclick='editarContacto("    + indiceReal + ")'>Editar</button>" +
+                        " <button onclick='eliminarContacto(" + indiceReal + ")'>Eliminar</button>" +
+                        "</li><br>";
             }
-
-            let html = "";
-
-            arreglo.forEach(function(contacto) {
-                // indexOf nos da la posición real en listaContactos,
-                // necesaria para que editar/eliminar funcionen correctamente
-                // incluso cuando se está mostrando un resultado filtrado.
-                const indiceReal = listaContactos.indexOf(contacto);
-
-                // Si tiene URL mostramos la imagen; si no, un recuadro vacío
-                const imagenHTML = contacto.urlFoto
-                    ? `<img src="${contacto.urlFoto}" alt="Foto de ${contacto.nombre}"
-                             onerror="this.style.display='none'">`
-                    : `<div class="sinFoto">Sin foto</div>`;
-
-                html += `
-                    <div class="tarjeta">
-                        ${imagenHTML}
-                        <div class="datos">
-                            <strong>${contacto.nombre}</strong><br>
-                            Dirección: ${contacto.direccion}<br>
-                            Teléfono: ${contacto.telefono}<br>
-                            Correo: ${contacto.correo}<br><br>
-                            <button onclick="editarContacto(${indiceReal})">Editar</button>
-                            <button onclick="eliminarContacto(${indiceReal})">Eliminar</button>
-                        </div>
-                    </div>`;
-            });
-
-            contenedor.innerHTML = html;
+            html += "</ul>";
+            listado.innerHTML = html;
         }
 
-
-        // 
-        // EDITAR CONTACTO
-        //
-        // Carga los datos del objeto en los campos del formulario
-        // y guarda el índice para saber qué posición sobrescribir.
-        // 
-        function editarContacto(indice) {
-            const contacto = listaContactos[indice];
-
-            document.getElementById("nombre").value    = contacto.nombre;
-            document.getElementById("direccion").value = contacto.direccion;
-            document.getElementById("telefono").value  = contacto.telefono;
-            document.getElementById("correo").value    = contacto.correo;
-            document.getElementById("urlFoto").value   = contacto.urlFoto;
-
-            indiceEdicion = indice;
-            document.getElementById("tituloFormulario").innerHTML = "Editar Contacto";
-
-            // Subimos al formulario para que el usuario lo vea
-            window.scrollTo(0, 0);
-        }
-
-
-        // 
-        // ELIMINAR CONTACTO
-        //
-        // splice(indice, 1) elimina exactamente un elemento en la
-        // posición indicada y desplaza el resto del arreglo.
-        // 
-        function eliminarContacto(indice) {
-            if (!confirm("¿Deseas eliminar este contacto?")) return;
-            listaContactos.splice(indice, 1);
-            guardarEnStorage();
-            mostrarContactos(listaContactos);
-        }
-
-
-        // 
-        // BUSCAR CONTACTOS
-        //
-        // filter() recorre listaContactos y devuelve un nuevo arreglo
-        // con solo los objetos donde algún campo contenga el término.
-        // toLowerCase() + includes() hacen la búsqueda sin distinguir
-        // mayúsculas de minúsculas.
-        // 
-        function buscarContactos() {
-            const termino = document.getElementById("busqueda").value.toLowerCase();
-
-            const resultados = listaContactos.filter(function(contacto) {
-                return contacto.nombre.toLowerCase().includes(termino)    ||
-                       contacto.direccion.toLowerCase().includes(termino) ||
-                       contacto.telefono.toLowerCase().includes(termino)  ||
-                       contacto.correo.toLowerCase().includes(termino);
-            });
-
-            mostrarContactos(resultados);
-        }
-
-
-        // 
-        // CANCELAR EDICIÓN Y LIMPIAR FORMULARIO
-        // 
-        function cancelarEdicion() {
-            indiceEdicion = -1;
-            limpiarFormulario();
-            document.getElementById("tituloFormulario").innerHTML = "Agregar Contacto";
-            document.getElementById("mensajeError").innerHTML     = "";
-        }
-
-        function limpiarFormulario() {
-            document.getElementById("nombre").value    = "";
-            document.getElementById("direccion").value = "";
-            document.getElementById("telefono").value  = "";
-            document.getElementById("correo").value    = "";
-            document.getElementById("urlFoto").value   = "";
-        }
+        cargarDatos();
 
     </script>
-
 </body>
 </html>
